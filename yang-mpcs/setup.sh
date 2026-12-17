@@ -36,7 +36,7 @@ elements=(Ag Co Cr Cu Fe Ir Mn Mo Ni Os Pd Pt Re Rh Ru Tc V W Zn)
 for el in "${elements[@]}"; do
   mass="${atomic_weight[$el]}"
   orbital="${d_shell[$el]}"
-  xyz_file="/home/lanna/PycharmProjects/DFT_U_test_calculations/yang-mpcs/xyz_files_of_optimized_structures/${el}/${el}Pc.xyz"
+  xyz_file="/home/lanna/PycharmProjects/DFT_U_test_calculations/yang-mpcs/xyz_files_of_optimized_structures/centered_xyz_box/${el}Pc.xyz"
   target_dir="${el}Pc"
 
   # Extract filename, cutoff_wfc, and cutoff_rho from the JSON
@@ -92,9 +92,9 @@ EOF
 K_POINTS {automatic}
  2 2 2 0 0 0
 CELL_PARAMETERS {angstrom}
- 27.0  0.0  0.0
-  0.0 27.0  0.0
-  0.0  0.0 17.0
+ 26.0  0.0  0.0
+  0.0 26.0  0.0
+  0.0  0.0 16.0
 HUBBARD {ortho-atomic}
 U $el-$orbital 0.0001
 EOF
