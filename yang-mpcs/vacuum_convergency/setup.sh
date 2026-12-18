@@ -8,7 +8,7 @@ for xyz_file in *.xyz; do
     target_dir="$base"
     mkdir -p "$target_dir"
 
-  cat > "$target_dir/${base}.scf.in" << EOF
+  cat > "$target_dir/${base}.in" << EOF
 &CONTROL
   calculation = 'relax'
   restart_mode = 'from_scratch',
@@ -40,6 +40,9 @@ for xyz_file in *.xyz; do
   mixing_beta = 0.4
   scf_must_converge = false
 /
+&IONS
+ion_positions = 'default'
+/
 ATOMIC_SPECIES
 V    50.9415      v_pbe_v1.4.uspp.F.UPF
 C      12.0107    C.pbe-n-kjpaw_psl.1.0.0.UPF
@@ -47,9 +50,9 @@ N      14.0067    N.pbe-n-radius_5.UPF
 H      1.00794    H.pbe-rrkjus_psl.1.0.0.UPF
 ATOMIC_POSITIONS {angstrom}
 EOF
-    tail -n +3 "$xyz_file" >> "$target_dir/${base}.scf.in"
-    echo "" >> "$target_dir/${base}.scf.in"
-    cat >> "$target_dir/${base}.scf.in" << EOF
+    tail -n +3 "$xyz_file" >> "$target_dir/${base}.in"
+    echo "" >> "$target_dir/${base}.in"
+    cat >> "$target_dir/${base}.in" << EOF
 K_POINTS {automatic}
  2 2 2 0 0 0
 CELL_PARAMETERS {angstrom}
