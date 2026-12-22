@@ -1,6 +1,6 @@
 #!/bin/bash
 
-for xyz_file in *.xyz; do
+for xyz_file in coordinates/*.xyz; do
     base=$(basename "$xyz_file" .xyz)   # e.g., VPc_26x26x16
     dims="${base##*_}"                  # e.g., 26x26x16
     IFS='x' read -r a b c <<< "$dims"
@@ -8,19 +8,25 @@ for xyz_file in *.xyz; do
     target_dir="$base"
     mkdir -p "$target_dir"
 
+#remember to add:
+# nstep = 1000 in CONTROL and
+# &IONS
+# ion_positions = 'default'
+#/
+#for relax runs
+
   cat > "$target_dir/${base}.in" << EOF
 &CONTROL
-  calculation = 'relax'
+  calculation = 'scf'
   restart_mode = 'from_scratch',
   prefix = 'V',
   etot_conv_thr = 1.000000000d-04
   forc_conv_thr = 1.0000000000d-03
-  outdir = 'out'
+  outdir = './out'
   pseudo_dir = '/home/BioPhoT-DB/Hubbard/pseudos/SSSP_1.3.0_PBE_efficiency'
   tprnfor = .true.
   tstress = .true.
   verbosity = 'high'
-  nstep = 1000
 /
 &SYSTEM
   ibrav = 0,

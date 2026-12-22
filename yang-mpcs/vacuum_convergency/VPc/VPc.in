@@ -1,15 +1,14 @@
 &CONTROL
-  calculation = 'relax'
+  calculation = 'scf'
   restart_mode = 'from_scratch',
   prefix = 'V',
   etot_conv_thr = 1.000000000d-04
   forc_conv_thr = 1.0000000000d-03
-  outdir = 'out'
+  outdir = './out'
   pseudo_dir = '/home/BioPhoT-DB/Hubbard/pseudos/SSSP_1.3.0_PBE_efficiency'
   tprnfor = .true.
   tstress = .true.
   verbosity = 'high'
-  nstep = 1000
 /
 &SYSTEM
   ibrav = 0,
