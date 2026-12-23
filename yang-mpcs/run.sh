@@ -1,9 +1,9 @@
 #!/bin/bash
 #SBATCH --job-name=mpc
 #SBATCH --array=0-18
-#SBATCH --time=12:00:00
+#SBATCH --time=24:00:00
 #SBATCH --nodes=1
-#SBATCH --ntasks=16
+#SBATCH --ntasks=32
 #SBATCH --cpus-per-task=1
 #SBATCH --ntasks-per-core=1
 #SBATCH --mem-per-cpu=2600M
@@ -59,4 +59,4 @@ if ! grep -q 'JOB DONE\.' "$run_dir/$el.hp.out"; then
 fi
 
 # Clean up heavy wavefunction scratch files after hp.x finishes
-rm -rf -- "$run_dir/out"
+#rm -rf -- "$run_dir/out"

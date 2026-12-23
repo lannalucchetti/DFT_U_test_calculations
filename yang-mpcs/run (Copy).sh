@@ -1,0 +1,64 @@
+#!/bin/bash
+#SBATCH --job-name=qe-mpcs-hp
+#SBATCH --array=0-18%3
+#SBATCH --output=%x_%A_%a.out
+#SBATCH --error=%x_%A_%a.err
+#SBATCH --time=48:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=32
+#SBATCH --ntasks-per-core=1
+#SBATCH --mem-per-cpu=3000M
+#SBATCH --account=lu_hpc_latvijas-1-17
+#SBATCH --partition=power
+
+set -euo pipefail
+module load singularity
+
+
+
+export SINGULARITYENV_OMP_NUM_THREADS=1
+export SINGULARITYENV_OMP_PROC_BIND=false
+export SINGULARITYENV_OPENBLAS_NUM_THREADS=1
+export SINGULARITYENV_MKL_NUM_THREADS=1
+
+elements=(Ag Co Cr Cu Fe Ir Mn Mo Ni Os Pd Pt Re Rh Ru Tc V W Zn)
+el="${elements[$SLURM_ARRAY_TASK_ID]}"
+
+job_dir="$SLURM_SUBMIT_DIR"
+run_dir="$job_dir/${el}Pc"
+container="/home/BioPhoT-DB/CONTAINERS/QE/qe_7.6_2026.12_cpu_x8664_ollosc.sif"
+pseudo_base="/home/BioPhoT-DB/Hubbard/pseudos"
+
+if [[ ! -d "$run_dir" ]]; then
+    printf 'Directory %s not found.\n' "$run_dir" >&2
+    exit 1
+fi
+
+# 1. Run SCF calculation (pw.x)
+singularity exec \
+    --bind "$job_dir:$job_dir,$pseudo_base:$pseudo_base" \
+    --pwd "$run_dir" \
+    "$container" \
+    mpirun --mca plm isolated --bind-to none -np "$SLURM_NTASKS" \
+    pw.x -nk 4 -in "$el.scf.in" > "$run_dir/$el.scf.out" 2> "$run_dir/$el.scf.err"
+
+if ! (grep -q 'convergence has been achieved' "$run_dir/$el.scf.out" && grep -q 'JOB DONE' "$run_dir/$el.scf.out"); then
+    printf 'SCF failed or did not converge for %sPc\n' "$el" >&2
+    exit 1
+fi
+
+# 2. Run Hubbard U linear-response calculation (hp.x)
+singularity exec \
+    --bind "$job_dir:$job_dir,$pseudo_base:$pseudo_base" \
+    --pwd "$run_dir" \
+    "$container" \
+    mpirun --mca plm isolated --bind-to none -np "$SLURM_NTASKS" \
+    hp.x -nk 4 -in "$el.hp.in" > "$run_dir/$el.hp.out" 2> "$run_dir/$el.hp.err"
+
+if ! grep -q 'JOB DONE' "$run_dir/$el.hp.out"; then
+    printf 'HP calculation failed for %sPc\n' "$el" >&2
+    exit 1
+fi
+
+# Clean up heavy wavefunction scratch files after hp.x finishes
+rm -rf -- "$run_dir/out"
