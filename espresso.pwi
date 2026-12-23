@@ -1,0 +1,63 @@
+&CONTROL
+   calculation      = 'scf'
+   verbosity        = 'high'
+   restart_mode     = 'from_scratch'
+   tprnfor          = .true.
+   outdir           = './out'
+   etot_conv_thr    = 0.0001
+   forc_conv_thr    = 0.001
+   pseudo_dir       = '/home/lanna/SSSP_1.3.0_PBE_efficiency/'
+/
+&SYSTEM
+   starting_magnetization(1) = 0.0
+   ecutwfc          = 60
+   ecutrho          = 480
+   occupations      = 'smearing'
+   degauss          = 0.02
+   smearing         = 'mv'
+   nspin            = 2
+   starting_magnetization(2) = 0.0
+   ntyp             = 2
+   nat              = 12
+   ibrav            = 0
+/
+&ELECTRONS
+   electron_maxstep = 100
+   conv_thr         = 1e-10
+   mixing_beta      = 0.4
+/
+&IONS
+   ion_positions    = 'default'
+   ion_dynamics     = 'bfgs'
+/
+&CELL
+/
+&FCP
+/
+&RISM
+/
+ATOMIC_SPECIES
+C  12.011 C.pbe-n-kjpaw_psl.1.0.0.UPF
+H  1.008 H.pbe-rrkjus_psl.1.0.0.UPF
+
+K_POINTS gamma
+
+CELL_PARAMETERS angstrom
+10.00000000000000 0.00000000000000 0.00000000000000
+0.00000000000000 10.00000000000000 0.00000000000000
+0.00000000000000 0.00000000000000 5.00000000000000
+
+ATOMIC_POSITIONS angstrom
+C  7.1497870000 8.8776080000 5.0000000000  
+C  8.3581070000 8.1799840000 5.0000000000  
+C  8.3581070000 6.7847360000 5.0000000000  
+C  7.1497870000 6.0871120000 5.0000000000  
+C  5.9414670000 6.7847360000 5.0000000000  
+C  5.9414670000 8.1799840000 5.0000000000  
+H  7.1497870000 9.9647200000 5.0000000000  
+H  9.2995740000 8.7235400000 5.0000000000  
+H  9.2995740000 6.2411800000 5.0000000000  
+H  7.1497870000 5.0000000000 5.0000000000  
+H  5.0000000000 6.2411800000 5.0000000000  
+H  5.0000000000 8.7235400000 5.0000000000  
+
